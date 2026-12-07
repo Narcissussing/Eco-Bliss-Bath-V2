@@ -1,0 +1,22 @@
+{
+  "validUser": {
+    "email": "test2@test.fr",
+    "password": "testtest"
+  },
+  "wrongPassword": {
+    "email": "test2@test.fr",
+    "password": "mauvaismotdepasse"
+  },
+  "unknownUser": {
+    "email": "inconnu@test.fr",
+    "password": "testtest"
+  },
+  "invalidEmail": {
+    "email": "test2test.fr",
+    "password": "testtest"
+  },
+  "emptyFields": {
+    "email": "",
+    "password": ""
+  }
+}

@@ -1,0 +1,13 @@
+# Dépendances
+node_modules/
+
+# Base de données générée par Docker
+mysql/
+
+# Résultats d'exécution Cypress
+cypress/screenshots/
+cypress/videos/
+cypress/downloads/
+
+# Système
+.DS_Store
