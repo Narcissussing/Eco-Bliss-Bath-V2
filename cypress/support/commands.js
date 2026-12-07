@@ -1,25 +1,56 @@
-// ***********************************************
-// This example commands.js shows you how to
-// create various custom commands and overwrite
-// existing commands.
-//
-// For more comprehensive examples of custom
-// commands please read more here:
-// https://on.cypress.io/custom-commands
-// ***********************************************
-//
-//
-// -- This is a parent command --
-// Cypress.Commands.add('login', (email, password) => { ... })
-//
-//
-// -- This is a child command --
-// Cypress.Commands.add('drag', { prevSubject: 'element'}, (subject, options) => { ... })
-//
-//
-// -- This is a dual command --
-// Cypress.Commands.add('dismiss', { prevSubject: 'optional'}, (subject, options) => { ... })
-//
-//
-// -- This will overwrite an existing command --
-// Cypress.Commands.overwrite('visit', (originalFn, url, options) => { ... })
+Cypress.Commands.add('getBySel', (selector, ...args) => {
+    return cy.get(`[data-cy="${selector}"]`, ...args)
+})
+
+// Commande personnalisée pour se connecter - Frontend
+Cypress.Commands.add('connexion', () => {
+    cy.fixture('users').then((users) => {
+        cy.visit('/#/login');
+        cy.getBySel('login-input-username').type(users.validUser.email);
+        cy.getBySel('login-input-password').type(users.validUser.password);
+        cy.getBySel('login-submit').click();
+        cy.getBySel('nav-link-cart', { timeout: 20000 }).should('be.visible');
+    });
+});
+
+// Commande personnalisée pour se connecter - Backend
+Cypress.Commands.add('connexionAPI', () => {
+    cy.fixture('users').then((users) => {
+        cy.request({
+            method: 'POST',
+            url: `${Cypress.expose('apiUrl')}/login`,
+            body: {
+                username: users.validUser.email,
+                password: users.validUser.password,
+            },
+        }).then((res) => {
+            window.localStorage.setItem('user', res.body.token);
+            return res.body.token;
+        });
+    });
+});
+
+
+// Commande personnalisée pour vider le panier - Backend
+Cypress.Commands.add('viderPanier', () => {
+    // Se connecter pour obtenir le token
+    cy.connexionAPI().then((token) => {
+        cy.request({
+            url: `${Cypress.expose('apiUrl')}/orders`,
+            headers: { Authorization: `Bearer ${token}` },
+            failOnStatusCode: false,
+        }).then((res) => {
+            if (res.status === 404) {
+                return;
+            }
+        // Supprimer chaque ligne de commande
+            res.body.orderLines.forEach((ligne) => {
+                cy.request({
+                    method: 'DELETE',
+                    url: `${Cypress.expose('apiUrl')}/orders/${ligne.id}/delete`,
+                    headers: { Authorization: `Bearer ${token}` },
+                });
+            });
+        });
+    });
+});
