@@ -7,7 +7,7 @@
     "email": "test2@test.fr",
     "password": "mauvaismotdepasse"
   },
-  "unknownUser": {
+  "invalidUser": {
     "email": "inconnu@test.fr",
     "password": "testtest"
   },
