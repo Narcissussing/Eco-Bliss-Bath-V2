@@ -16,7 +16,7 @@
     "password": "testtest"
   },
   "emptyFields": {
-    "email": "",
-    "password": ""
+    "email": " ",
+    "password": " "
   }
 }
