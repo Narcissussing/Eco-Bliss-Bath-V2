@@ -5,7 +5,8 @@ Cypress.Commands.add('getBySel', (selector, ...args) => {
 // Commande personnalisée pour se connecter - Frontend
 Cypress.Commands.add('connexion', () => {
     cy.fixture('users').then((users) => {
-        cy.visit('/#/login');
+        cy.visit('/');
+        cy.getBySel('nav-link-login').click();
         cy.getBySel('login-input-username').type(users.validUser.email);
         cy.getBySel('login-input-password').type(users.validUser.password);
         cy.getBySel('login-submit').click();
@@ -29,7 +30,6 @@ Cypress.Commands.add('connexionAPI', () => {
         });
     });
 });
-
 
 // Commande personnalisée pour vider le panier - Backend
 Cypress.Commands.add('viderPanier', () => {

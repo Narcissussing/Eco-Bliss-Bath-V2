@@ -1,5 +1,19 @@
 {
-  "enStock": { "id": 6, "name": "Dans la forêt", "stock": 12 },
-  "horsStock": { "id": 4, "name": "Chuchotements d'été" },
-  "stockNegatif": { "id": 3, "name": "Sentiments printaniers" }
+    "enStock": {
+        "id": 6,
+        "name": "Dans la forêt",
+        "stock": 12
+    },
+    "horsStock": {
+        "id": 4,
+        "name": "Chuchotements d'été"
+    },
+    "stockNegatif": {
+        "id": 3,
+        "name": "Sentiments printaniers"
+    },
+    "commande": {
+        "id": 5,
+        "name": "Poussière de lune"
+    }
 }
