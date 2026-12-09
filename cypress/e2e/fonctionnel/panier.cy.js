@@ -8,11 +8,15 @@ describe('Panier sans connexion', () => {
 
 describe('Panier connecté', () => {
     let produits;
+    let messages;
     beforeEach(() => {
         cy.connexion();
         cy.viderPanier();
         cy.fixture('products').then((data) => {
             produits = data;
+        });
+        cy.fixture('messages').then((data) => {
+            messages = data;
         });
         // Chaque test démarre de la page d'accueil
         cy.visit('/');
@@ -70,13 +74,13 @@ describe('Panier connecté', () => {
     it('met à jour le stock du produit après l\'ajout au panier', () => {
         cy.getBySel('nav-link-products').click();
         cy.contains('[data-cy="product"]', produits.enStock.name).find('[data-cy="product-link"]').click();
-        cy.getBySel('detail-product-stock').should('contain', `${produits.enStock.stock} en stock`);
+        cy.getBySel('detail-product-stock').should('contain', `${produits.enStock.stock} ${messages.enStock}`);
         cy.getBySel('detail-product-quantity').clear().type('2');
         cy.getBySel('detail-product-add').click();
         cy.url().should('include', '/#/cart');
         cy.getBySel('nav-link-products').click();
         cy.contains('[data-cy="product"]', produits.enStock.name).find('[data-cy="product-link"]').click();
-        cy.getBySel('detail-product-stock').should('contain', `${produits.enStock.stock - 2} en stock`);
+        cy.getBySel('detail-product-stock').should('contain', `${produits.enStock.stock - 2} ${messages.enStock}`);
     })
 
     it('modifie la quantité d\'un produit dans le panier', () => {
@@ -111,5 +115,35 @@ describe('Panier connecté', () => {
         cy.getBySel('detail-product-add').click();
         // Le formulaire doit signaler la quantité invalide et rester sur la fiche
         cy.getBySel('detail-product-quantity').should('have.class', 'ng-invalid');
+    })
+
+    it('refuse de valider la commande avec un champ vide', () => {
+        cy.getBySel('nav-link-products').click();
+        cy.contains('[data-cy="product"]', produits.commande.name).find('[data-cy="product-link"]').click();
+        cy.getBySel('detail-product-name').should('contain', produits.commande.name);
+        cy.getBySel('detail-product-add').click();
+        cy.url().should('include', '/#/cart');
+
+        // Les champs non remplis laissés vides
+        cy.getBySel('cart-submit').click();
+        cy.getBySel('cart-input-city').should('have.class', 'ng-invalid');
+        cy.url().should('include', '/#/cart');
+    })
+
+    it('valide la commande avec une adresse complète', () => {
+        cy.getBySel('nav-link-products').click();
+        cy.contains('[data-cy="product"]', produits.commande.name).find('[data-cy="product-link"]').click();
+        cy.getBySel('detail-product-name').should('contain', produits.commande.name);
+        cy.getBySel('detail-product-add').click();
+        cy.url().should('include', '/#/cart');
+        // Nom et prénom sont préremplis depuis le profil
+        cy.getBySel('cart-input-lastname').should('not.have.value', '');
+        cy.getBySel('cart-input-firstname').should('not.have.value', '');
+        cy.getBySel('cart-input-address').type('1 rue de la Paix');
+        cy.getBySel('cart-input-zipcode').type('75001');
+        cy.getBySel('cart-input-city').type('Paris');
+        cy.getBySel('cart-submit').click();
+        cy.url().should('include', '/#/confirmation');
+        cy.contains(messages.commandeValidee).should('be.visible');
     })
 })
