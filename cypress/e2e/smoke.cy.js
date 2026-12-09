@@ -46,20 +46,10 @@ describe('Smoketest', () => {
     })
 
     it('vérifie le bouton d\'ajout au panier une fois connecté', () => {
-        // Se connecter avec un utilisateur de test
-        cy.getBySel('nav-link-login').click();
-        cy.fixture('users').then((users) => {
-            cy.getBySel('login-input-username').type(users.validUser.email);
-        });
-        cy.fixture('users').then((users) => {
-            cy.getBySel('login-input-password').type(users.validUser.password);
-        });
-        cy.getBySel('login-submit').click();
-        cy.getBySel('nav-link-cart', { timeout: 20000 }).should('be.visible');
-
+        cy.connexion();
+        cy.getBySel('nav-link-products').click();
+        cy.getBySel('product-link').first().click();
         // Vérifie la présence du bouton d'ajout au panier sur la page de produit
-        cy.visit('/#/products/5');
         cy.getBySel('detail-product-add').should('be.visible');
     })
-
 })
